@@ -575,7 +575,7 @@ function observeBlack() {
         if (window["EyeDropper"]) {
           const eyeDropper = new EyeDropper();
           eyeDropper.open().then(result => {
-            color = result.sRGBHex.replace(/^#/, '');
+            color = result["sRGBHex"].replace(/^#/, '');
             const r = parseInt(color.slice(0, 2), 16);
             const g = parseInt(color.slice(2, 4), 16);
             const b = parseInt(color.slice(4, 6), 16);
