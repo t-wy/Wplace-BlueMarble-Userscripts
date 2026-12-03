@@ -82,13 +82,14 @@
   "bm-input-py": "bm-1g",
   "bm-bar-drag": "bm-1h",
   "bm-zoom-btn": "bm-1i",
-  "bm-overlay": "bm-1j",
-  "bm-result": "bm-1k",
-  "bm-error-": "bm-1l",
-  "bm-cStyle": "bm-1m",
-  "bm-canvas": "bm-1n",
-  "bm-footer": "bm-1o",
-  "bm-hooked": "bm-1p",
-  "bm-name": "bm-1q",
-  "bm-help": "bm-1r"
+  "bm-move-top": "bm-1j",
+  "bm-overlay": "bm-1k",
+  "bm-result": "bm-1l",
+  "bm-error-": "bm-1m",
+  "bm-cStyle": "bm-1n",
+  "bm-canvas": "bm-1o",
+  "bm-footer": "bm-1p",
+  "bm-hooked": "bm-1q",
+  "bm-name": "bm-1r",
+  "bm-help": "bm-1s"
 }
