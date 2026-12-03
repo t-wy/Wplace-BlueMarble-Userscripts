@@ -464,9 +464,17 @@ function observeBlack() {
       move.textContent = 'Move ↑';
       move.className = 'btn btn-soft';
       move.onclick = function() {
-        const roundedBox = this.parentNode.parentNode.parentNode.parentNode; // Obtains the rounded box
+        const roundedBox = (
+          document.querySelector("paint-panel-shell") ||
+          this.parentNode.parentNode.parentNode.parentNode
+        ); // Obtains the rounded box
         const shouldMoveUp = (this.textContent == 'Move ↑');
-        roundedBox.parentNode.className = roundedBox.parentNode.className.replace(shouldMoveUp ? 'bottom' : 'top', shouldMoveUp ? 'top' : 'bottom'); // Moves the rounded box to the top
+        // roundedBox.parentNode.className = roundedBox.parentNode.className.replace(shouldMoveUp ? 'bottom' : 'top', shouldMoveUp ? 'top' : 'bottom'); // Moves the rounded box to the top
+        if (shouldMoveUp) {
+          roundedBox.parentNode.parentNode.classList.add("bm-move-top");
+        } else {
+          roundedBox.parentNode.parentNode.classList.remove("bm-move-top");
+        }
         roundedBox.style.borderTopLeftRadius = shouldMoveUp ? '0px' : 'var(--radius-box)';
         roundedBox.style.borderTopRightRadius = shouldMoveUp ? '0px' : 'var(--radius-box)';
         roundedBox.style.borderBottomLeftRadius = shouldMoveUp ? 'var(--radius-box)' : '0px';

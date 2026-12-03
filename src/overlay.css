@@ -348,3 +348,8 @@ input[type="file"][id*="template"] {
 span.bm-templatename:hover, a.bm-templatename:focus {
   text-decoration: underline;
 }
+
+div.bm-move-top {
+  top: calc(var(--safe-area-inset-bottom) + 18px);
+  bottom: unset;
+}
