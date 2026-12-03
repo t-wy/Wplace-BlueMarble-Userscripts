@@ -489,6 +489,113 @@ function observeBlack() {
       }
     }
 
+    let eyedropper = document.querySelector('#bm-button-eyedropper'); // Tries to find the eyedropper button
+
+    // If the move button does not exist, we make a new one
+    if (!eyedropper) {
+      eyedropper = document.createElement('button');
+      eyedropper.id = 'bm-button-eyedropper';
+      eyedropper.className = 'btn btn-soft';
+      const svgParse = (new DOMParser()).parseFromString('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-5"><path d="M3 21h2v2H1v-4h2v2Zm6 0H5v-2h4v2Zm-4-2H3v-4h2v4Zm6 0H9v-2h2v2Zm2-2h-2v-2h2v2Zm-6-2H5v-2h2v2Zm8 0h-2v-2h2v2Zm4 0h-2v-2h2v2ZM9 13H7v-2h2v2Zm8 0h-2v-2h2v2Zm4 0h-2v-2h2v2Zm-10-2H9V9h2v2Zm4 0h-2V9h2v2Zm4 0h-2V9h2v2Zm-6-2h-2V7h2v2Zm8 0h-2V7h2v2ZM11 7H9V5h2v2Zm4 0h-2V5h2v2Zm8 0h-2V5h2v2ZM13 5h-2V3h2v2Zm4 0h-2V3h2v2Zm4 0h-2V3h2v2Zm-2-2h-2V1h2v2Z"></path></svg>', 'image/svg+xml');
+      const svg = svgParse.querySelector('parseerror') ? (
+        document.createTextNode("Eyedropper")
+      ) : svgParse.documentElement;
+      eyedropper.appendChild(svg);
+      const handle_color = function (r, g, b) {
+        const colorKey = `${r},${g},${b}`;
+        const colorId = rgbToMeta.get(colorKey)?.id ?? 0;
+        document.getElementById("color-" + colorId).click();
+      };
+      let eyedropperActive = false;
+      let eyedropperCanvas = null;
+      let eyedropperCanvasEvent = null;
+      const eyedropper_fallback = function () {
+        eyedropper.setAttribute("aria-pressed", "true");
+        eyedropperCanvas = document.querySelector(".maplibregl-canvas");
+        if (!eyedropperCanvas) {
+          alert("Cannot locate the canvas");
+          eyedropperActive = false;
+          eyedropper.setAttribute("aria-pressed", "false");
+          return;
+        };
+        const canvas = eyedropperCanvas;
+        const ctx = (
+          canvas.getContext("2d", { "willReadFrequently": true}) ||
+          canvas.getContext("webgl2", { "willReadFrequently": true, "preserveDrawingBuffer": true})
+        );
+        eyedropperCanvasEvent = function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+          try {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const x = Math.floor((event.clientX - rect.left) * scaleX);
+            const y = Math.floor((event.clientY - rect.top) * scaleY);
+            let r, g, b, a;
+            if (
+              window["WebGL2RenderingContext"] &&
+              ctx instanceof window["WebGL2RenderingContext"]
+            ) {
+              // I suppose their webgl2 still use preserveDrawingBuffer: false that this returns transparent
+              const temp = new Uint8Array(4);
+              ctx.readPixels(x, canvas.height - 1 - y, 1, 1, ctx.RGBA, ctx.UNSIGNED_BYTE, temp);
+              [r, g, b, a] = temp;
+            } else {
+              [r, g, b, a] = ctx.getImageData(x, y, 1, 1).data;
+            };
+            const hex = "#" + [r, g, b].map(value => v.toString(16).padStart(2, "0")).join("");
+            if (a === 0) {
+              // do we need to use full template looping now?
+              alert("Eyedropper on webgl2 canvas currently fails in Firefox / Safari.");
+            };
+            handle_color(r, g, b);
+          } finally {
+            eyedropperCanvas.removeEventListener("click", eyedropperCanvasEvent);
+            eyedropperCanvasEvent = null;
+            eyedropperActive = false;
+            eyedropper.setAttribute("aria-pressed", "false");
+          }
+        };
+        eyedropperCanvas.addEventListener("click", eyedropperCanvasEvent);
+      };
+      eyedropper.onclick = function() {
+        if (eyedropperActive) {
+          // abort
+          if (eyedropperCanvasEvent !== null) {
+            eyedropperCanvas.removeEventListener("click", eyedropperCanvasEvent);
+            eyedropperCanvasEvent = null;
+          };
+          eyedropperActive = false;
+          eyedropper.setAttribute("aria-pressed", "false");
+          return;
+        };
+        eyedropperActive = true;
+        eyedropper.setAttribute("aria-pressed", "true");
+        if (window["EyeDropper"]) {
+          const eyeDropper = new EyeDropper();
+          eyeDropper.open().then(result => {
+            color = result.sRGBHex.replace(/^#/, '');
+            const r = parseInt(color.slice(0, 2), 16);
+            const g = parseInt(color.slice(2, 4), 16);
+            const b = parseInt(color.slice(4, 6), 16);
+            handle_color(r, g, b);
+          }).finally(() => {
+            eyedropperActive = false;
+            eyedropper.setAttribute("aria-pressed", "false");
+          });
+        } else {
+          eyedropper_fallback();
+        }
+      }
+
+      const container = findToolContainer();
+
+      if (container) {
+        container.appendChild(eyedropper); // Adds the eyedropper button
+      }
+    }
+
     // should not be enabled on its own as it would break the wplace rules
     // just here for a proof-of-work, there's no way to enable it directly via the UI
     if (templateManager.userSettings?.smartPlace ?? false) {
