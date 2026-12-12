@@ -87,11 +87,13 @@ inject(() => {
 
     const blink = Date.now(); // Current time
 
+    const request = (args[0] instanceof Request) ? args[0].clone() : null;
+
     const response = await originalFetch.apply(this, args); // Sends a fetch
     const cloned = response.clone(); // Makes a copy of the response
 
     // Retrieves the endpoint name. Unknown endpoint = "ignore"
-    const endpointName = ((args[0] instanceof Request) ? args[0]?.url : args[0]) || 'ignore';
+    const endpointName = (request ? request?.url : args[0]) || 'ignore';
 
     // Check Content-Type to only process JSON
     const contentType = cloned.headers.get('content-type') || '';
@@ -172,6 +174,20 @@ inject(() => {
             resolve(response);
           });
         });
+      } else if (endpointName.endsWith("/paint")) {
+        // https://backend.wplace.live/paint, we need the request content instead
+        const jsonData = (
+          request ?
+          (await request.json()) :
+          JSON.parse(args[1]?.body ?? "null")
+        );
+        window.postMessage({
+          source: 'blue-marble',
+          endpoint: endpointName,
+          jsonData: jsonData,
+          blink: blink
+        }, '*');
+
       } else {
         cloned.json()
         .then(jsonData => {

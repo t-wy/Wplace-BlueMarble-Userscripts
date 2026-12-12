@@ -767,6 +767,7 @@ export default class ApiManager {
             if (this.templateManager.tileProgress.has(tileKey)) {
               this.templateManager.tileProgress.get(tileKey).outdated = true;
             };
+            window.buildColorFilterList();
             break;
           }
           const payloadExtractor = new URLSearchParams(data['endpoint'].split('?')[1]); // Declares a new payload deconstructor and passes in the fetch request payload
@@ -794,6 +795,23 @@ export default class ApiManager {
           this.coordsTilePixel = [...coordsTile, ...coordsPixel]; // Combines the two arrays such that [x, y, x, y]
           this.updateDisplayCoords();
           this.updateDownloadButton();
+          break;
+
+        case 'paint': // when submitting pixels (request body)
+          ((data['jsonData'] ?? {})['tiles'] ?? []).forEach(tile => {
+            if (tile["x"] === undefined) return;
+            if (tile["y"] === undefined) return;
+            const tileKey = calculateTileKey([
+              tile["x"], tile["y"]
+            ]);
+            if (this.tileCache[tileKey]) {
+              delete this.tileCache[tileKey];
+            };
+            if (this.templateManager.tileProgress.has(tileKey)) {
+              this.templateManager.tileProgress.get(tileKey).outdated = true;
+            };
+          });
+          window.buildColorFilterList();
           break;
         
         case 'tile':  // https://backend.wplace.live/tile/{tx}/{ty}.png
